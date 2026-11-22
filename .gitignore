@@ -1,0 +1,21 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+
+# Editors
+.idea/
+.vscode/
+
+# Generated - rebuild with: python etl/build_all.py
+database/*.db
+database/*.db-journal
+data/processed/*
+!data/processed/.gitkeep
+
+# OS / Office temp files
+.DS_Store
+Thumbs.db
+~$*
