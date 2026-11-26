@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apple Global Retail Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- ============ Header ============ -->
+<header class="topbar">
+  <h1>Apple Global Retail Dashboard</h1>
+  <p class="subtitle">Sales, products, stores and warranty claims &middot; Jan 2020 &ndash; Nov 2024 &middot;
+     simulated educational dataset &middot; revenue = units &times; list price (USD)</p>
+</header>
+
+<!-- ============ Global filters (apply to every tab) ============ -->
+<section class="filterbar" aria-label="Filters">
+  <label>Year
+    <select id="f-year"><option value="">All years</option></select>
+  </label>
+  <label>Country
+    <select id="f-country"><option value="">All countries</option></select>
+  </label>
+  <label>Store
+    <select id="f-store"><option value="">All stores</option></select>
+  </label>
+  <label>Category
+    <select id="f-category"><option value="">All categories</option></select>
+  </label>
+  <button id="f-reset" type="button">Reset filters</button>
+  <p id="f-summary" class="filter-summary">Showing: all data</p>
+</section>
+
+<!-- ============ Tabs ============ -->
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="overview" role="tab">Overview</button>
+  <button class="tab" data-tab="sales" role="tab">Sales</button>
+  <button class="tab" data-tab="products" role="tab">Products</button>
+  <button class="tab" data-tab="stores" role="tab">Stores</button>
+  <button class="tab" data-tab="warranty" role="tab">Warranty</button>
+</nav>
+
+<main>
+  <!-- ---------- Overview ---------- -->
+  <section class="panel active" id="panel-overview">
+    <div class="kpis">
+      <div class="kpi"><span class="kpi-label">Total revenue</span><span class="kpi-value" id="kpi-revenue">&ndash;</span></div>
+      <div class="kpi"><span class="kpi-label">Units sold</span><span class="kpi-value" id="kpi-units">&ndash;</span></div>
+      <div class="kpi"><span class="kpi-label">Transactions</span><span class="kpi-value" id="kpi-transactions">&ndash;</span></div>
+      <div class="kpi"><span class="kpi-label">Avg revenue / transaction</span><span class="kpi-value" id="kpi-avg">&ndash;</span></div>
+      <div class="kpi warn"><span class="kpi-label">Warranty claims</span><span class="kpi-value" id="kpi-claims">&ndash;</span></div>
+    </div>
+
+    <div class="grid">
+      <article class="card wide">
+        <header>
+          <h2>Is revenue rising, falling or seasonal?</h2>
+          <p>Monthly revenue &middot; November 2024 is left out because the data stops on 12 Nov</p>
+        </header>
+        <div class="chart" id="chart-ov-monthly"></div>
+      </article>
+
+      <article class="card">
+        <header>
+          <h2>Which markets bring the most revenue?</h2>
+          <p>All 19 countries by revenue &middot; click a bar to filter &middot; the selected country is orange</p>
+        </header>
+        <div class="chart tall" id="chart-ov-countries"></div>
+      </article>
+
+      <article class="card">
+        <header>
+          <h2>Which categories carry the business?</h2>
+          <p>Share of total revenue by product category</p>
+        </header>
+        <div class="chart tall" id="chart-ov-categories"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ---------- Other tabs (built in stages 2 and 3) ---------- -->
+  <section class="panel" id="panel-sales"><p class="placeholder">Sales analysis &ndash; coming in stage 2</p></section>
+  <section class="panel" id="panel-products"><p class="placeholder">Product analysis &ndash; coming in stage 2</p></section>
+  <section class="panel" id="panel-stores"><p class="placeholder">Store analysis &ndash; coming in stage 3</p></section>
+  <section class="panel" id="panel-warranty"><p class="placeholder">Warranty analysis &ndash; coming in stage 3</p></section>
+</main>
+
+<footer>
+  Data: Apple Global Retail Analytics (educational, simulated &ndash; not official Apple data) &middot;
+  Built with Flask, SQLite and amCharts 5 &middot; DSAI 203, Zewail City
+</footer>
+
+<!-- ============ amCharts 5 (pinned version) ============ -->
+{% set am = amcharts_base %}
+<script src="{{ am }}/index.js"></script>
+<script src="{{ am }}/xy.js"></script>
+<script src="{{ am }}/percent.js"></script>
+<script src="{{ am }}/map.js"></script>
+<script src="{{ am }}/geodata/worldLow.js"></script>
+<script src="{{ am }}/themes/Animated.js"></script>
+<script src="{{ am }}/themes/ResponsiveMax.js"></script>
+
+<!-- ============ Dashboard code (order matters) ============ -->
+<script src="{{ url_for('static', filename='js/state.js') }}"></script>
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chartkit.js') }}"></script>
+<script src="{{ url_for('static', filename='js/filters.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tabs/overview.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
