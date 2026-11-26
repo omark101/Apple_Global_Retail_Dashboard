@@ -3,35 +3,72 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Apple Global Retail Dashboard</title>
+  <title>Global retail</title>
+  <link rel="preload" href="{{ url_for('static', filename='fonts/schibsted-grotesk-latin-600-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
-<!-- ============ Header ============ -->
+<!-- ============ Header: brand left, filters right ============ -->
 <header class="topbar">
-  <h1>Apple Global Retail Dashboard</h1>
-  <p class="subtitle">Sales, products, stores and warranty claims &middot; Jan 2020 &ndash; Nov 2024 &middot;
-     simulated educational dataset &middot; revenue = units &times; list price (USD)</p>
-</header>
+  <div class="brand">
+    <!-- Original mark: a globe whose meridian ends in a shop front -->
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="18" cy="18" r="13" fill="none" stroke="currentColor" stroke-width="2.4"/>
+      <ellipse cx="18" cy="18" rx="5.5" ry="13" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M5 18h26" stroke="currentColor" stroke-width="2"/>
+      <rect class="mark-shop" x="24" y="24" width="13" height="12" rx="2"/>
+      <path class="mark-handle" d="M27.5 27.5v-1.5a3 3 0 0 1 6 0v1.5" fill="none" stroke-width="1.8"/>
+    </svg>
+    <h1>Global retail</h1>
+    <span class="badge" tabindex="0"
+          data-tip="Apple Global Retail Analytics dataset: simulated educational data, not affiliated with Apple. Jan 2020 to 12 Nov 2024. Revenue = units × list price (USD).">Simulated data</span>
+  </div>
 
-<!-- ============ Global filters (apply to every tab) ============ -->
-<section class="filterbar" aria-label="Filters">
-  <label>Year
-    <select id="f-year"><option value="">All years</option></select>
-  </label>
-  <label>Country
-    <select id="f-country"><option value="">All countries</option></select>
-  </label>
-  <label>Store
-    <select id="f-store"><option value="">All stores</option></select>
-  </label>
-  <label>Category
-    <select id="f-category"><option value="">All categories</option></select>
-  </label>
-  <button id="f-reset" type="button">Reset filters</button>
-  <p id="f-summary" class="filter-summary">Showing: all data</p>
-</section>
+  <div class="filters" role="group" aria-label="Filters">
+    <label class="pick"><span class="sr-only">Year</span>
+      <select id="f-year"><option value="">All years</option></select></label>
+    <label class="pick"><span class="sr-only">Country</span>
+      <select id="f-country"><option value="">All countries</option></select></label>
+    <label class="pick"><span class="sr-only">Store</span>
+      <select id="f-store"><option value="">All stores</option></select></label>
+    <label class="pick"><span class="sr-only">Category</span>
+      <select id="f-category"><option value="">All categories</option></select></label>
+    <button id="f-reset" type="button" class="reset" hidden>Reset</button>
+
+    <!-- Settings (gear): theme, colour palette, number format -->
+    <div class="settings">
+      <button id="settings-btn" type="button" class="icon-btn" aria-haspopup="true" aria-expanded="false"
+              aria-controls="settings-panel" title="Settings">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+        </svg>
+        <span class="sr-only">Settings</span>
+      </button>
+      <div id="settings-panel" class="settings-panel" role="dialog" aria-label="Settings" hidden>
+        <div class="set-row"><span>Theme</span>
+          <div class="toggle" data-setting="theme">
+            <button type="button" data-value="light">Light</button>
+            <button type="button" data-value="dark">Dark</button>
+            <button type="button" data-value="system">System</button>
+          </div></div>
+        <div class="set-row"><span>Colours</span>
+          <div class="toggle" data-setting="palette">
+            <button type="button" data-value="standard">Standard</button>
+            <button type="button" data-value="cb">Colour-blind safe</button>
+          </div></div>
+        <div class="set-row"><span>Numbers</span>
+          <div class="toggle" data-setting="numbers">
+            <button type="button" data-value="short">$6.17B</button>
+            <button type="button" data-value="full">$6,166,293,030</button>
+          </div></div>
+        <button id="settings-reset" type="button" class="reset">Reset everything</button>
+      </div>
+    </div>
+  </div>
+  <p id="f-summary" class="sr-only" aria-live="polite">Showing all data</p>
+</header>
 
 <!-- ============ Tabs ============ -->
 <nav class="tabs" role="tablist">
@@ -46,51 +83,145 @@
   <!-- ---------- Overview ---------- -->
   <section class="panel active" id="panel-overview">
     <div class="kpis">
-      <div class="kpi"><span class="kpi-label">Total revenue</span><span class="kpi-value" id="kpi-revenue">&ndash;</span></div>
-      <div class="kpi"><span class="kpi-label">Units sold</span><span class="kpi-value" id="kpi-units">&ndash;</span></div>
-      <div class="kpi"><span class="kpi-label">Transactions</span><span class="kpi-value" id="kpi-transactions">&ndash;</span></div>
-      <div class="kpi"><span class="kpi-label">Avg revenue / transaction</span><span class="kpi-value" id="kpi-avg">&ndash;</span></div>
-      <div class="kpi warn"><span class="kpi-label">Warranty claims</span><span class="kpi-value" id="kpi-claims">&ndash;</span></div>
+      <div class="kpi"><span class="kpi-label">Revenue</span><span class="kpi-value" id="kpi-revenue">&ndash;</span><span class="kpi-base" id="base-revenue"></span></div>
+      <div class="kpi"><span class="kpi-label">Units sold</span><span class="kpi-value" id="kpi-units">&ndash;</span><span class="kpi-base" id="base-units"></span></div>
+      <div class="kpi"><span class="kpi-label">Transactions</span><span class="kpi-value" id="kpi-transactions">&ndash;</span><span class="kpi-base" id="base-transactions"></span></div>
+      <div class="kpi"><span class="kpi-label">Revenue per sale</span><span class="kpi-value" id="kpi-avg">&ndash;</span><span class="kpi-base" id="base-avg"></span></div>
+      <div class="kpi"><span class="kpi-label">Warranty claims</span><span class="kpi-value" id="kpi-claims">&ndash;</span><span class="kpi-base" id="base-claims"></span></div>
     </div>
 
     <div class="grid">
       <article class="card wide">
-        <header>
-          <h2>Is revenue rising, falling or seasonal?</h2>
-          <p>Monthly revenue &middot; November 2024 is left out because the data stops on 12 Nov</p>
-        </header>
+        <header><h2>Monthly revenue</h2>
+          <span class="info" tabindex="0" data-tip="Is revenue rising, falling or seasonal? November 2024 is left out: the data stops on the 12th.">i</span></header>
         <div class="chart" id="chart-ov-monthly"></div>
       </article>
-
       <article class="card">
-        <header>
-          <h2>Which markets bring the most revenue?</h2>
-          <p>All 19 countries by revenue &middot; click a bar to filter &middot; the selected country is orange</p>
-        </header>
+        <header><h2>Revenue by country</h2>
+          <span class="info" tabindex="0" data-tip="Which markets bring the most revenue? Click a bar to filter by that country.">i</span></header>
         <div class="chart tall" id="chart-ov-countries"></div>
       </article>
-
       <article class="card">
-        <header>
-          <h2>Which categories carry the business?</h2>
-          <p>Share of total revenue by product category</p>
-        </header>
+        <header><h2>Revenue share by category</h2>
+          <span class="info" tabindex="0" data-tip="Which categories carry the business? Share of total revenue.">i</span></header>
         <div class="chart tall" id="chart-ov-categories"></div>
       </article>
     </div>
   </section>
 
-  <!-- ---------- Other tabs (built in stages 2 and 3) ---------- -->
-  <section class="panel" id="panel-sales"><p class="placeholder">Sales analysis &ndash; coming in stage 2</p></section>
-  <section class="panel" id="panel-products"><p class="placeholder">Product analysis &ndash; coming in stage 2</p></section>
-  <section class="panel" id="panel-stores"><p class="placeholder">Store analysis &ndash; coming in stage 3</p></section>
-  <section class="panel" id="panel-warranty"><p class="placeholder">Warranty analysis &ndash; coming in stage 3</p></section>
-</main>
+  <!-- ---------- Sales ---------- -->
+  <section class="panel" id="panel-sales">
+    <div class="grid">
+      <article class="card wide">
+        <header><h2>Revenue by month, year on year</h2>
+          <span class="info" tabindex="0" data-tip="Is each year above the last, and is there a seasonal pattern? Latest year in green, the year before dashed. Click a year in the legend to hide it.">i</span></header>
+        <div class="chart" id="chart-sa-yoy"></div>
+      </article>
+      <article class="card">
+        <header><h2>Units by country</h2>
+          <span class="info" tabindex="0" data-tip="Which countries sell the most units? Click a bar to filter.">i</span></header>
+        <div class="chart tall" id="chart-sa-units"></div>
+      </article>
+      <article class="card">
+        <header><h2>Revenue per store</h2>
+          <span class="info" tabindex="0" data-tip="Do bigger markets have better stores, or just more stores? Country revenue divided by its number of stores.">i</span></header>
+        <div class="chart tall" id="chart-sa-perstore"></div>
+      </article>
+      <article class="card wide">
+        <header><h2>Revenue by year</h2>
+          <span class="info" tabindex="0" data-tip="Is the business growing year on year? 2024 is drawn dashed: its data stops on 12 November.">i</span></header>
+        <div class="chart short" id="chart-sa-yearly"></div>
+      </article>
+    </div>
+  </section>
 
-<footer>
-  Data: Apple Global Retail Analytics (educational, simulated &ndash; not official Apple data) &middot;
-  Built with Flask, SQLite and amCharts 5 &middot; DSAI 203, Zewail City
-</footer>
+  <!-- ---------- Products ---------- -->
+  <section class="panel" id="panel-products">
+    <div class="grid">
+      <article class="card wide">
+        <header><h2>Top 10 products</h2>
+          <span class="info" tabindex="0" data-tip="Which products lead, and are revenue leaders also volume leaders?">i</span>
+          <div class="toggle" id="toggle-pr-metric">
+            <button type="button" data-value="revenue" class="active">Revenue</button>
+            <button type="button" data-value="units">Units</button>
+          </div></header>
+        <div class="chart" id="chart-pr-top"></div>
+      </article>
+      <article class="card">
+        <header><h2>Share of revenue vs units</h2>
+          <span class="info" tabindex="0" data-tip="Do high-volume categories also earn the most? Each category's share of total revenue and of units sold.">i</span></header>
+        <div class="chart tall" id="chart-pr-categories"></div>
+      </article>
+      <article class="card">
+        <header><h2>Price vs units sold</h2>
+          <span class="info" tabindex="0" data-tip="Do expensive products sell fewer units? One dot per product; hover a dot to see it.">i</span></header>
+        <div class="chart tall" id="chart-pr-scatter"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ---------- Stores ---------- -->
+  <section class="panel" id="panel-stores">
+    <div class="kpis">
+      <div class="kpi"><span class="kpi-label">Stores</span><span class="kpi-value" id="kpi-st-count">&ndash;</span><span class="kpi-base">in view</span></div>
+      <div class="kpi"><span class="kpi-label">Best store</span><span class="kpi-value" id="kpi-st-best">&ndash;</span><span class="kpi-base" id="kpi-st-best-name"></span></div>
+      <div class="kpi"><span class="kpi-label">Lowest store</span><span class="kpi-value" id="kpi-st-worst">&ndash;</span><span class="kpi-base" id="kpi-st-worst-name"></span></div>
+      <div class="kpi"><span class="kpi-label">Best vs lowest</span><span class="kpi-value" id="kpi-st-gap">&ndash;</span><span class="kpi-base">gap</span></div>
+    </div>
+    <div class="grid">
+      <article class="card wide">
+        <header><h2>Store ranking</h2>
+          <span class="info" tabindex="0" data-tip="Which branches lead, and which need attention? Click a bar to filter by that store.">i</span>
+          <div class="toggle" id="toggle-st-order">
+            <button type="button" data-value="top" class="active">Top 10</button>
+            <button type="button" data-value="bottom">Bottom 10</button>
+          </div></header>
+        <div class="chart" id="chart-st-rank"></div>
+      </article>
+      <article class="card wide">
+        <header><h2>Revenue by country</h2>
+          <span class="info" tabindex="0" data-tip="Where is revenue concentrated? Darker green = more revenue; grey = no stores. Click a country to filter.">i</span></header>
+        <div class="chart map" id="chart-st-map"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ---------- Warranty ---------- -->
+  <section class="panel" id="panel-warranty">
+    <div class="kpis">
+      <div class="kpi"><span class="kpi-label">Claims</span><span class="kpi-value" id="kpi-wa-claims">&ndash;</span><span class="kpi-base">filed in 2024</span></div>
+      <div class="kpi"><span class="kpi-label">Valid claims</span><span class="kpi-value" id="kpi-wa-valid">&ndash;</span><span class="kpi-base">used in rates</span></div>
+      <div class="kpi"><span class="kpi-label">Claim rate
+          <span class="info" tabindex="0" data-tip="Valid claims per 100 sales. Claims filed in 2024 belong to sales from 2020 to 2024, so on this tab the year filter means the year of the sale.">i</span></span>
+        <span class="kpi-value problem" id="kpi-wa-rate">&ndash;</span><span class="kpi-base">per 100 sales</span></div>
+      <div class="kpi"><span class="kpi-label">Excluded
+          <span class="info" tabindex="0" data-tip="Claims dated before their own sale: impossible, so kept out of every rate.">i</span></span>
+        <span class="kpi-value" id="kpi-wa-excluded">&ndash;</span><span class="kpi-base">dated before sale</span></div>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <header><h2>Claims by status</h2>
+          <span class="info" tabindex="0" data-tip="Where do claims stand? Open claims (pending, in progress) in colour.">i</span></header>
+        <div class="chart short" id="chart-wa-status"></div>
+      </article>
+      <article class="card">
+        <header><h2>Claims per month, 2024</h2>
+          <span class="info" tabindex="0" data-tip="Are claims increasing? November is dashed: its data stops on the 12th.">i</span></header>
+        <div class="chart short" id="chart-wa-monthly"></div>
+      </article>
+      <article class="card">
+        <header><h2>Claim rate by product</h2>
+          <span class="info" tabindex="0" data-tip="Which products fail most relative to sales? Top 10, valid claims per 100 sales. Red = above the overall rate.">i</span></header>
+        <div class="chart tall" id="chart-wa-products"></div>
+      </article>
+      <article class="card">
+        <header><h2>Claim rate by category</h2>
+          <span class="info" tabindex="0" data-tip="Which product lines have quality issues? Red = above the overall rate.">i</span></header>
+        <div class="chart tall" id="chart-wa-categories"></div>
+      </article>
+    </div>
+  </section>
+</main>
 
 <!-- ============ amCharts 5 (pinned version) ============ -->
 {% set am = amcharts_base %}
@@ -107,7 +238,12 @@
 <script src="{{ url_for('static', filename='js/api.js') }}"></script>
 <script src="{{ url_for('static', filename='js/chartkit.js') }}"></script>
 <script src="{{ url_for('static', filename='js/filters.js') }}"></script>
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
 <script src="{{ url_for('static', filename='js/tabs/overview.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tabs/sales.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tabs/products.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tabs/stores.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tabs/warranty.js') }}"></script>
 <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>

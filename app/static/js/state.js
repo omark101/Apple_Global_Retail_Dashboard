@@ -7,6 +7,8 @@ window.Dash = window.Dash || {};
 Dash.state = {
   filters: { year: "", country: "", store: "", category: "" },   // "" = All
   activeTab: "overview",
+  // display settings (gear menu): theme light | dark | system, palette standard | cb, numbers short | full
+  settings: { theme: "light", palette: "standard", numbers: "short" },
   rendered: {}            // tab name -> filter key it was last drawn with
 };
 

@@ -1,6 +1,7 @@
 /* ==========================================================================
-   filters.js - fills the four filter dropdowns from /api/filters and
-   updates the dashboard when one of them changes.
+   filters.js - fills the four filter pills from /api/filters and updates the
+   dashboard when one of them changes. A pill that is set gets a soft accent
+   fill; "Reset" appears only while a filter is set.
    ========================================================================== */
 Dash.filters = {
   options: null,                     // { years, countries, stores, categories } from the API
@@ -13,6 +14,7 @@ Dash.filters = {
       store: document.getElementById("f-store"),
       category: document.getElementById("f-category")
     };
+    this.reset_ = document.getElementById("f-reset");
     this.options = await Dash.api.get("filters");
 
     this.addOptions(this.el.year, this.options.years.map(y => [y, y]));
@@ -23,8 +25,8 @@ Dash.filters = {
     for (const name of Object.keys(this.el)) {
       this.el[name].addEventListener("change", e => this.set(name, e.target.value));
     }
-    document.getElementById("f-reset").addEventListener("click", () => this.reset());
-    this.updateSummary();
+    this.reset_.addEventListener("click", () => this.reset());
+    this.update();
   },
 
   /** Append [value, text] pairs as <option>s, keeping the first "All ..." option. */
@@ -37,14 +39,15 @@ Dash.filters = {
   fillStores() {
     const country = Dash.state.filters.country;
     const stores = this.options.stores.filter(s => !country || s.country === country);
-    this.addOptions(this.el.store, stores.map(s => [s.id, `${s.name} (${s.city})`]));
+    // some stores share name AND city, so a repeated "name (city)" also shows the store ID
+    Dash.uniqueLabels(stores, s => `${s.name} (${s.city})`, "id");
+    this.addOptions(this.el.store, stores.map(s => [s.id, s.label]));
 
-    // a store from another country is no longer valid
     if (!stores.some(s => s.id === Dash.state.filters.store)) Dash.state.filters.store = "";
     this.el.store.value = Dash.state.filters.store;
   },
 
-  /** Change one filter (from a dropdown or a chart click) and redraw. */
+  /** Change one filter (from a pill or a chart click) and redraw. */
   set(name, value) {
     Dash.state.filters[name] = String(value);
 
@@ -56,7 +59,7 @@ Dash.filters = {
       this.fillStores();
     }
     this.el[name].value = Dash.state.filters[name];
-    this.updateSummary();
+    this.update();
     Dash.onFiltersChanged();
   },
 
@@ -64,20 +67,33 @@ Dash.filters = {
     for (const name of Object.keys(Dash.state.filters)) Dash.state.filters[name] = "";
     for (const select of Object.values(this.el)) select.value = "";
     this.fillStores();
-    this.updateSummary();
+    this.update();
     Dash.onFiltersChanged();
   },
 
-  /** "Showing: 2023 · Japan · all stores · all categories" */
-  updateSummary() {
+  /** Pill states, Reset visibility, pill widths and the screen-reader summary. */
+  update() {
     const f = Dash.state.filters;
+    for (const [name, select] of Object.entries(this.el)) {
+      select.parentElement.classList.toggle("active", f[name] !== "");
+    }
+    this.reset_.hidden = !Object.values(f).some(v => v !== "");
+
     const store = this.options.stores.find(s => s.id === f.store);
-    const parts = [
-      f.year || "all years",
-      f.country || "all countries",
-      store ? `${store.name} (${store.city})` : "all stores",
-      f.category || "all categories"
-    ];
-    document.getElementById("f-summary").textContent = "Showing: " + parts.join(" · ");
+    const parts = [f.year || "all years", f.country || "all countries",
+                   store ? store.label || store.name : "all stores", f.category || "all categories"];
+    document.getElementById("f-summary").textContent = "Showing " + parts.join(", ");
+    this.fitWidths();
+  },
+
+  /** Each pill is as wide as the option it shows (a <select> is normally as wide as its longest option). */
+  fitWidths() {
+    const ctx = (this.canvas = this.canvas || document.createElement("canvas")).getContext("2d");
+    for (const select of Object.values(this.el)) {
+      const style = getComputedStyle(select);
+      ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const text = select.options[select.selectedIndex].text;
+      select.style.width = Math.ceil(ctx.measureText(text).width) + 44 + "px";   // padding + chevron
+    }
   }
 };

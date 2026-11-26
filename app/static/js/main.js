@@ -34,9 +34,13 @@ function showPageError(message) {
 }
 
 am5.ready(async function () {
+  Dash.settings.init();                       // theme and palette first, so the first charts use them
   document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+  // tabs with their own controls (e.g. the Revenue | Units switch) set them up once
+  Object.values(Dash.tabs).forEach(tab => tab.init && tab.init());
   try {
     await Dash.filters.init();
+    document.fonts.ready.then(() => Dash.filters.fitWidths());   // re-measure once the web font has loaded
   } catch (err) {
     showPageError("Could not reach the dashboard API: " + err.message);
     return;
