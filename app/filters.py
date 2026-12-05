@@ -1,26 +1,13 @@
-"""
-filters.py - validates the dashboard filters and turns them into safe SQL.
-
-Every endpoint accepts the same optional query parameters:
-    ?year=2023&country=Japan&store=ST-10&category=Laptop
-
-Rules:
-  - every value is checked against the real values in the database;
-    an unknown value raises FilterError -> the API answers HTTP 400
-  - values are NEVER pasted into the SQL text; they are passed as ?
-    parameters, which makes SQL injection impossible
-"""
 from .db import query
 
-_options = {}      # cache: filter options are loaded once per server process
+_options = {}
 
 
 class FilterError(ValueError):
-    """Raised for an invalid filter or parameter; returned to the browser as HTTP 400."""
+    pass
 
 
 def get_options():
-    """All valid filter values, read from the database (cached)."""
     if not _options:
         _options["years"] = [r["year"] for r in query(
             "SELECT DISTINCT year FROM sales_monthly ORDER BY year")]
@@ -35,7 +22,6 @@ def get_options():
 
 
 def parse_filters(args):
-    """Read ?year&country&store&category from the request and validate them."""
     opts = get_options()
     f = {}
 
@@ -67,14 +53,6 @@ def parse_filters(args):
 
 
 def where(f, year_col="year"):
-    """
-    Build a WHERE clause + parameter list from validated filters.
-
-    year_col lets each source decide what "year" means:
-      - sales views:    the 'year' column
-      - warranty view:  the year of the SALE the claim belongs to
-    Returns e.g. ("WHERE year = ? AND country = ?", [2023, "Japan"]).
-    """
     parts, params = [], []
     if "year" in f:
         parts.append(f"{year_col} = ?")
@@ -92,7 +70,6 @@ def where(f, year_col="year"):
 
 
 def int_param(args, name, default, low, high):
-    """Validate an integer parameter such as ?limit=10."""
     raw = args.get(name, str(default))
     if not raw.isdigit() or not low <= int(raw) <= high:
         raise FilterError(f"{name} must be a whole number from {low} to {high}")
@@ -100,7 +77,6 @@ def int_param(args, name, default, low, high):
 
 
 def choice_param(args, name, default, allowed):
-    """Validate a parameter that must be one of a fixed set, such as ?metric=units."""
     value = args.get(name, default)
     if value not in allowed:
         raise FilterError(f"{name} must be one of: {', '.join(allowed)}")

@@ -1,12 +1,3 @@
-"""
-validate_db.py - Step 4 of the ETL pipeline.
-
-Proves the database is correct by comparing it with the RAW CSV files,
-calculated independently with pandas. Writes reports/validation.md and
-prints PASS / FAIL for every check. Exits with code 1 if anything fails.
-
-Run from the project root:  python etl/validate_db.py
-"""
 from pathlib import Path
 import sqlite3
 import sys
@@ -22,7 +13,6 @@ def main():
     if not DB_PATH.exists():
         raise SystemExit("Database not found - run etl/load_db.py first.")
 
-    # --- Expected values, straight from the raw CSVs (independent of the ETL) ---
     sales = pd.read_csv(RAW / "sales.csv")
     products = pd.read_csv(RAW / "products.csv")
     warranty = pd.read_csv(RAW / "warranty.csv")
@@ -30,9 +20,8 @@ def main():
                         .eval("quantity * Price").sum())
 
     con = sqlite3.connect(DB_PATH)
-    one = lambda sql: con.execute(sql).fetchone()[0]      # run a query, return one value
+    one = lambda sql: con.execute(sql).fetchone()[0]
 
-    # (check name, value in raw CSV, value in database)
     checks = [
         ("Categories row count",  len(pd.read_csv(RAW / "category.csv")), one("SELECT COUNT(*) FROM categories")),
         ("Products row count",    len(products),                           one("SELECT COUNT(*) FROM products")),
@@ -51,7 +40,6 @@ def main():
     ]
     con.close()
 
-    # --- Print and save results ---
     lines = ["# Database validation", "",
              "Raw CSV values are calculated with pandas, independently of the ETL scripts.", "",
              "| Check | Raw CSV | Database | Result |", "| --- | --- | --- | --- |"]
@@ -70,7 +58,7 @@ def main():
     print(f"\n{summary} - report written to {REPORT.relative_to(ROOT)}")
 
     if failed:
-        sys.exit(1)        # non-zero exit code tells build_all.py something is wrong
+        sys.exit(1)
 
 
 if __name__ == "__main__":

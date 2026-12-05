@@ -1,13 +1,3 @@
--- =====================================================================
--- views.sql  -  reusable business logic, saved inside the database.
--- A view is a stored SELECT: the API can query it like a table, and the
--- joins are written once instead of in every endpoint.
--- =====================================================================
-
--- ---------------------------------------------------------------------
--- 1. Monthly sales with every descriptive column attached.
---    Source for most sales, product and store charts (all filters apply).
--- ---------------------------------------------------------------------
 CREATE VIEW v_sales_enriched AS
 SELECT  m.month,
         m.year,
@@ -28,10 +18,6 @@ JOIN stores     s ON s.store_id    = m.store_id
 JOIN products   p ON p.product_id  = m.product_id
 JOIN categories c ON c.category_id = p.category_id;
 
--- ---------------------------------------------------------------------
--- 2. Country performance, all years. Includes revenue per store so that
---    countries with many stores (US: 15) can be compared fairly.
--- ---------------------------------------------------------------------
 CREATE VIEW v_country_performance AS
 SELECT  s.country,
         COUNT(DISTINCT s.store_id)                       AS stores,
@@ -43,9 +29,6 @@ FROM sales_monthly m
 JOIN stores s ON s.store_id = m.store_id
 GROUP BY s.country;
 
--- ---------------------------------------------------------------------
--- 3. Store performance, all years (store names repeat, so keep store_id + city).
--- ---------------------------------------------------------------------
 CREATE VIEW v_store_performance AS
 SELECT  s.store_id,
         s.store_name,
@@ -58,11 +41,6 @@ FROM sales_monthly m
 JOIN stores s ON s.store_id = m.store_id
 GROUP BY s.store_id;
 
--- ---------------------------------------------------------------------
--- 4. Warranty claims with the product, category and store of their sale.
---    is_valid is kept so the API can show excluded claims separately;
---    claim rates must use WHERE is_valid = 1.
--- ---------------------------------------------------------------------
 CREATE VIEW v_warranty_enriched AS
 SELECT  w.claim_id,
         w.claim_date,

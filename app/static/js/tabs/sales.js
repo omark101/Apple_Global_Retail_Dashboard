@@ -1,6 +1,3 @@
-/* ==========================================================================
-   tabs/sales.js - Sales tab: how revenue moves over time and across markets.
-   ========================================================================== */
 Dash.tabs.sales = {
   MONTHS: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
 
@@ -8,12 +5,10 @@ Dash.tabs.sales = {
     const C = Dash.chart.COLORS;
     const selected = Dash.state.filters.country;
 
-    // 1. One line per year over Jan-Dec. The incomplete last month is dropped.
     Dash.chart.load("chart-sa-yoy",
       async () => (await Dash.api.get("sales/monthly")).filter(r => !r.partial),
       monthly => {
         const { rows, years } = this.pivotByYear(monthly);
-        // Latest year in money green, the year before dashed grey, older years light grey
         const n = years.length;
         Dash.chart.lines("chart-sa-yoy", rows, {
           category: "month", money: true,
@@ -26,7 +21,6 @@ Dash.tabs.sales = {
         });
       });
 
-    // 2. Units by country: all markets, selected one keeps its colour, others grey (ignores the country/store filter)
     Dash.chart.load("chart-sa-units",
       async () => (await Dash.api.get("sales/countries", { country: "", store: "", limit: 50 }))
         .sort((a, b) => b.units - a.units),
@@ -36,7 +30,6 @@ Dash.tabs.sales = {
         onClick: row => Dash.filters.set("country", row.country)
       }));
 
-    // 3. Revenue per store: separates "more stores" from "better stores"
     Dash.chart.load("chart-sa-perstore",
       async () => (await Dash.api.get("sales/countries", { country: "", store: "", limit: 50 }))
         .sort((a, b) => b.revenue_per_store - a.revenue_per_store),
@@ -46,17 +39,15 @@ Dash.tabs.sales = {
         onClick: row => Dash.filters.set("country", row.country)
       }));
 
-    // 4. Revenue per year; the incomplete year is drawn dashed and labelled
     Dash.chart.load("chart-sa-yearly",
       async () => (await Dash.api.get("sales/yearly"))
         .map(r => Object.assign(r, { label: r.complete ? String(r.year) : `${r.year} (to 12 Nov)` })),
       rows => Dash.chart.columns("chart-sa-yearly", rows, {
         category: "label", value: "revenue", money: true, color: C.revenue,
-        incompleteIf: row => !row.complete          // dashed: the year is not over
+        incompleteIf: row => !row.complete
       }));
   },
 
-  /** [{month:"2023-01", revenue}, ...]  ->  [{month:"Jan", y2023: ..., y2024: ...}, ...] */
   pivotByYear(monthly) {
     const years = [...new Set(monthly.map(r => Number(r.month.slice(0, 4))))].sort();
     const rows = this.MONTHS.map(name => ({ month: name }));

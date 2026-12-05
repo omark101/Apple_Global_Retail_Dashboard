@@ -1,12 +1,7 @@
-/* ==========================================================================
-   tabs/stores.js - Stores tab: best and weakest branches, and a world map
-   of revenue by country.
-   ========================================================================== */
 Dash.tabs.stores = {
-  order: "top",          // Top 10 | Bottom 10 switch
-  stores: [],            // every store in the current filters, best first
+  order: "top",
+  stores: [],
 
-  // Country names in the data -> ISO codes used by the amCharts world map
   ISO: {
     "Australia": "AU", "Austria": "AT", "Canada": "CA", "China": "CN", "Colombia": "CO",
     "France": "FR", "Germany": "DE", "Italy": "IT", "Japan": "JP", "Mexico": "MX",
@@ -20,14 +15,12 @@ Dash.tabs.stores = {
         this.order = button.dataset.value;
         document.querySelectorAll("#toggle-st-order button")
           .forEach(b => b.classList.toggle("active", b === button));
-        this.drawRanking();                     // no new request: the store list is already loaded
+        this.drawRanking();
       });
     });
   },
 
   render() {
-    // All stores in the current filters (at most 75), best first. The KPI cards
-    // and both Top 10 / Bottom 10 views are calculated from this one list.
     Dash.chart.load("chart-st-rank",
       () => Dash.api.get("stores/ranking", { order: "top", limit: 100 }),
       rows => {
@@ -42,7 +35,7 @@ Dash.tabs.stores = {
     if (!this.stores.length) return;
     const C = Dash.chart.COLORS;
     const top = this.order === "top";
-    const rows = top ? this.stores.slice(0, 10) : this.stores.slice(-10).reverse();   // lowest first
+    const rows = top ? this.stores.slice(0, 10) : this.stores.slice(-10).reverse();
     Dash.chart.barH("chart-st-rank", rows, {
       category: "label", value: "revenue", money: true, color: top ? C.revenue : C.attention,
       tooltip: "{categoryY}\n[bold]{revenue.formatNumber('$#,###')}[/]\n{units.formatNumber('#,###')} units, {country}",
@@ -62,7 +55,6 @@ Dash.tabs.stores = {
     set("kpi-st-gap", this.stores.length > 1 ? Dash.fmt.pct((best.revenue / worst.revenue - 1) * 100) : "–");
   },
 
-  /** World map. Ignores the Country/Store filters so every market stays visible. */
   map() {
     Dash.chart.load("chart-st-map",
       () => Dash.api.get("sales/countries", { country: "", store: "", limit: 50 }),

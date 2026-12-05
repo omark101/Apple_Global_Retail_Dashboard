@@ -1,16 +1,10 @@
-/* ==========================================================================
-   tabs/overview.js - Overview tab: 5 KPI tiles (each with a baseline) and
-   3 charts: monthly revenue, revenue by country, revenue share by category.
-   ========================================================================== */
 Dash.tabs.overview = {
-  kpiRequest: 0,           // number of the latest KPI request (older answers are ignored)
+  kpiRequest: 0,
 
   render() {
     const C = Dash.chart.COLORS;
     this.kpis();
 
-    // Monthly revenue. The last month is incomplete (data stops on 12 Nov 2024),
-    // so it is left out: it would look like a false collapse.
     Dash.chart.load("chart-ov-monthly",
       async () => (await Dash.api.get("sales/monthly")).filter(r => !r.partial),
       rows => Dash.chart.line("chart-ov-monthly", rows, {
@@ -18,8 +12,6 @@ Dash.tabs.overview = {
         series: [{ field: "revenue", name: "Revenue", color: C.revenue }]
       }));
 
-    // All countries ranked. Ignores the Country/Store filters on purpose: every
-    // market stays visible and the selected one keeps its colour, the rest turn grey.
     Dash.chart.load("chart-ov-countries",
       () => Dash.api.get("sales/countries", { country: "", store: "", limit: 50 }),
       rows => Dash.chart.barH("chart-ov-countries", rows, {
@@ -29,7 +21,6 @@ Dash.tabs.overview = {
         onClick: row => Dash.filters.set("country", row.country)
       }));
 
-    // Category share of revenue, as ranked bars (length reads better than angles)
     Dash.chart.load("chart-ov-categories",
       () => Dash.api.get("products/categories"),
       rows => Dash.chart.barH("chart-ov-categories", rows, {
@@ -38,12 +29,6 @@ Dash.tabs.overview = {
       }));
   },
 
-  /**
-   * KPI tiles. Every number answers "compared to what?":
-   *  - a year is selected  -> change versus the year before ("▲ 0.4% vs 2022");
-   *    the incomplete last year is shown next to the previous year's total instead
-   *  - all years           -> the average per full year
-   */
   async kpis() {
     const ticket = ++this.kpiRequest;
     const tiles = ["revenue", "units", "transactions", "avg", "claims"];
@@ -60,7 +45,7 @@ Dash.tabs.overview = {
         prevYear ? Dash.api.get("kpis", { year: prevYear }) : null,
         year ? null : Dash.api.get("sales/yearly")
       ]);
-      if (ticket !== this.kpiRequest) return;                 // filters changed meanwhile
+      if (ticket !== this.kpiRequest) return;
 
       this.setText("kpi-revenue", Dash.fmt.money(k.revenue), Dash.fmt.moneyFull(k.revenue));
       this.setText("kpi-units", Dash.fmt.compact(k.units), Dash.fmt.int(k.units));
@@ -70,7 +55,6 @@ Dash.tabs.overview = {
 
       const lastYear = years[years.length - 1];
       if (year && prev && year === lastYear) {
-        // incomplete year: show the previous total neutrally, no misleading % drop
         this.setText("base-revenue", `${prevYear}: ${Dash.fmt.money(prev.revenue)}`);
         this.setText("base-units", `${prevYear}: ${Dash.fmt.compact(prev.units)}`);
         this.setText("base-transactions", `${prevYear}: ${Dash.fmt.compact(prev.transactions)}`);
@@ -107,11 +91,6 @@ Dash.tabs.overview = {
     el.title = title || "";
   },
 
-  /**
-   * "▲ 1.2% vs 2022", coloured by meaning:
-   *  better = "higher" (revenue), "lower" (claims) or "neutral" (volumes stay grey).
-   *  Changes under 1% are treated as flat and stay grey.
-   */
   delta(id, now, before, prevYear, better) {
     const el = document.getElementById(id);
     if (!before) { el.textContent = "—"; return; }

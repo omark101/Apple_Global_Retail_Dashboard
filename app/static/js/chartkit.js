@@ -1,34 +1,7 @@
-/* ==========================================================================
-   chartkit.js - shared amCharts 5 helpers, so every chart looks and behaves
-   the same. Tab files never create amCharts objects directly; they call:
-
-     Dash.chart.load(id, fetchData, draw)    loading / empty / error handling
-     Dash.chart.line(id, rows, options)      one metric over months
-     Dash.chart.lines(id, rows, options)     several lines over a category axis (Jan..Dec, one per year)
-     Dash.chart.barH(id, rows, options)      horizontal bar ranking
-     Dash.chart.columns(id, rows, options)   vertical columns (per year, per month)
-     Dash.chart.barsGrouped(id, rows, opt)   horizontal bars, two series side by side
-     Dash.chart.scatter(id, rows, options)   one dot per item, two measures
-     Dash.chart.map(id, rows, options)       world map shaded by a value
-
-   Colour rules (dashboard-design skill): colour follows the entity
-   (revenue, units), grey for everything that is not selected, amber for
-   incomplete periods, red only for problems. The actual colours come from the
-   palette chosen in Settings (light/dark x standard/colour-blind safe).
-   Each chart lives in its own amCharts Root, disposed before a redraw.
-   ========================================================================== */
 Dash.chart = (function () {
-  const roots = {};       // chart div id -> amCharts Root
-  const requests = {};    // chart div id -> number of the latest request
+  const roots = {};
+  const requests = {};
 
-  /*
-   * Four palettes = 2 themes x 2 colour sets. Same meanings in each:
-   * revenue, units, attention (incomplete / needs a look), problem, grey (unselected),
-   * neutral (plain counts), plus the colours of text, grid, tooltip and map.
-   * The colour-blind set uses the Okabe-Ito colours (blue, orange, vermillion,
-   * reddish purple), which stay distinct for red-green and blue-yellow colour blindness.
-   * Keep in step with the CSS variables in style.css.
-   */
   const PALETTES = {
     "light-standard": {
       revenue: 0x0F7F57, units: 0x3E63DD, attention: 0xC98A00, problem: 0xD23F45, grey: 0xC5C8CE, neutral: 0x8A8F98,
@@ -51,18 +24,15 @@ Dash.chart = (function () {
       empty: 0x26292E, border: 0x16181B, heatMin: 0x1B3B52, heatMax: 0x56B4E9
     }
   };
-  // The current palette. Tab files read Dash.chart.COLORS.revenue etc. at draw time;
-  // settings.js swaps the values with applyPalette() and then redraws.
   const COLORS = Object.assign({}, PALETTES["light-standard"]);
   function applyPalette(key) { Object.assign(COLORS, PALETTES[key]); }
 
   const FONT = '"Schibsted Grotesk", system-ui, sans-serif';
 
-  /* ---------- status overlay: loading / empty / error ---------- */
   function statusElement(id) {
     const chartDiv = document.getElementById(id);
     let wrap = chartDiv.parentElement;
-    if (!wrap.classList.contains("chart-wrap")) {          // wrap the chart once
+    if (!wrap.classList.contains("chart-wrap")) {
       wrap = document.createElement("div");
       wrap.className = "chart-wrap";
       chartDiv.parentNode.insertBefore(wrap, chartDiv);
@@ -86,7 +56,6 @@ Dash.chart = (function () {
     el.textContent = message || defaults[state];
   }
 
-  /* ---------- Root with the dashboard's look ---------- */
   function newRoot(id) {
     clear(id);
     const root = am5.Root.new(id);
@@ -94,7 +63,6 @@ Dash.chart = (function () {
     const look = am5.Theme.new(root);
     look.rule("Label").setAll({ fontFamily: FONT, fontSize: 12, fill: am5.color(COLORS.muted) });
     look.rule("Grid").setAll({ stroke: am5.color(COLORS.grid), strokeOpacity: COLORS.gridOpacity });
-    // dark tooltip with white text
     look.rule("Tooltip").setAll({ getFillFromSprite: false, autoTextColor: false, pointerOrientation: "vertical" });
     look.rule("PointedRectangle", ["tooltip", "background"]).setAll({
       fill: am5.color(COLORS.tip), fillOpacity: 0.96, strokeOpacity: 0, cornerRadius: 8
@@ -119,17 +87,12 @@ Dash.chart = (function () {
     if (roots[id]) { roots[id].dispose(); delete roots[id]; }
   }
 
-  /**
-   * Fetch data, then draw it. Shows "Loading...", "No data" or the error on the
-   * chart. If filters change again before the data arrives, the outdated
-   * response is ignored.
-   */
   async function load(id, fetchData, draw) {
     const ticket = (requests[id] = (requests[id] || 0) + 1);
     setStatus(id, "loading");
     try {
       const data = await fetchData();
-      if (ticket !== requests[id]) return;                 // a newer request is running
+      if (ticket !== requests[id]) return;
       if (!data || data.length === 0) { clear(id); setStatus(id, "empty"); return; }
       draw(data);
       setStatus(id, "ok");
@@ -141,14 +104,12 @@ Dash.chart = (function () {
     }
   }
 
-  /* ---------- small helpers ---------- */
-  const monthTimestamp = m => {                         // "2024-03" -> 1 Mar 2024
+  const monthTimestamp = m => {
     const [y, mo] = m.split("-").map(Number);
     return new Date(y, mo - 1, 1).getTime();
   };
-  const axisFormat = money => (money ? "$#.#a" : "#.#a");      // $1.2B, 640K
-  const fullFormat = money => (money ? "$#,###" : "#,###");    // $1,234,567
-  // value printed on a bar: short or full, following the Numbers setting
+  const axisFormat = money => (money ? "$#.#a" : "#.#a");
+  const fullFormat = money => (money ? "$#,###" : "#,###");
   const labelFormat = money => (Dash.fmt.full() ? fullFormat(money) : axisFormat(money));
 
   function xyChart(root) {
@@ -166,19 +127,11 @@ Dash.chart = (function () {
     return legend;
   }
 
-  /** Add "%" (or another unit) after every axis label. */
   function axisSuffix(axis, suffix) {
     if (!suffix) return;
     axis.get("renderer").labels.template.adapters.add("text", text => (text ? text + suffix : text));
   }
 
-  /**
-   * Colour rules for bars and columns:
-   *   o.selected    one category value (e.g. the filtered country): it keeps the
-   *                 entity colour, every other bar turns grey
-   *   o.emphasizeIf rule: matching bars get o.emphasizeColor, the rest o.color
-   *   o.incompleteIf rule: matching bars are drawn dashed with a faint fill
-   */
   function styleColumns(series, o) {
     const base = am5.color(o.color);
     const hasSelection = o.selected && o.rows.some(r => r[o.category] === o.selected);
@@ -200,10 +153,6 @@ Dash.chart = (function () {
     }
   }
 
-  /**
-   * One metric over months, with a soft gradient under the line.
-   * options: { xField: "month", money: true, series: [{ field, name, color }] }
-   */
   function line(id, rows, o) {
     const root = newRoot(id);
     const chart = xyChart(root);
@@ -239,11 +188,6 @@ Dash.chart = (function () {
     return chart;
   }
 
-  /**
-   * Several lines over a category axis.
-   * options: { category: "month", money: true,
-   *            series: [{ field, name, color, width, dashed }] }
-   */
   function lines(id, rows, o) {
     const root = newRoot(id);
     const chart = xyChart(root);
@@ -269,16 +213,11 @@ Dash.chart = (function () {
       series.appear(800);
     });
     xAxis.data.setAll(rows);
-    addLegend(root, chart);                          // click a legend item to hide/show a line
+    addLegend(root, chart);
     chart.appear(800, 100);
     return chart;
   }
 
-  /**
-   * Horizontal bar ranking (largest at the top).
-   * options: { category, value, color, money, format, suffix, tooltip, onClick,
-   *            selected, emphasizeIf, emphasizeColor }   (see styleColumns)
-   */
   function barH(id, rows, o) {
     const root = newRoot(id);
     const chart = xyChart(root);
@@ -307,8 +246,6 @@ Dash.chart = (function () {
     });
     styleColumns(series, Object.assign({ rows }, o));
 
-    // value at the end of each bar; with flagEmphasized a ⚠ marks the emphasised
-    // bars, so the meaning does not depend on colour alone
     series.bullets.push(() => {
       const label = am5.Label.new(root, {
         text: `{valueX.formatNumber('${o.format || labelFormat(o.money)}')}${o.suffix || ""}`, populateText: true,
@@ -321,7 +258,7 @@ Dash.chart = (function () {
       return am5.Bullet.new(root, { locationX: 1, sprite: label });
     });
 
-    if (o.onClick) {                                        // click a bar -> filter
+    if (o.onClick) {
       series.columns.template.set("cursorOverStyle", "pointer");
       series.columns.template.events.on("click", ev => o.onClick(ev.target.dataItem.dataContext));
     }
@@ -332,10 +269,6 @@ Dash.chart = (function () {
     return chart;
   }
 
-  /**
-   * Vertical columns.
-   * options: { category, value, color, money, tooltip, incompleteIf, emphasizeIf, emphasizeColor }
-   */
   function columns(id, rows, o) {
     const root = newRoot(id);
     const chart = xyChart(root);
@@ -370,10 +303,6 @@ Dash.chart = (function () {
     return chart;
   }
 
-  /**
-   * Horizontal bars, several series side by side per category.
-   * options: { category, format, suffix, series: [{ field, name, color }] }
-   */
   function barsGrouped(id, rows, o) {
     const root = newRoot(id);
     const chart = xyChart(root);
@@ -405,10 +334,6 @@ Dash.chart = (function () {
     return chart;
   }
 
-  /**
-   * Scatter plot: one dot per row.
-   * options: { x, y, color, xFormat, yFormat, yMin, tooltip }
-   */
   function scatter(id, rows, o) {
     const root = newRoot(id);
     const chart = xyChart(root);
@@ -419,7 +344,7 @@ Dash.chart = (function () {
       min: o.yMin, numberFormat: o.yFormat, renderer: am5xy.AxisRendererY.new(root, {})
     }));
     const series = chart.series.push(am5xy.LineSeries.new(root, { xAxis, yAxis, valueXField: o.x, valueYField: o.y }));
-    series.strokes.template.set("strokeOpacity", 0);          // dots only
+    series.strokes.template.set("strokeOpacity", 0);
     series.bullets.push(() => am5.Bullet.new(root, {
       sprite: am5.Circle.new(root, {
         radius: 5, fill: am5.color(o.color), fillOpacity: 0.55, stroke: am5.color(o.color), strokeWidth: 1,
@@ -432,11 +357,6 @@ Dash.chart = (function () {
     return chart;
   }
 
-  /**
-   * World map: countries with data shaded from pale to money green by value;
-   * countries without data stay grey; the selected country gets an accent outline.
-   * rows need: { id: ISO code, value, tooltip }. options: { selected, money, onClick }
-   */
   function map(id, rows, o) {
     const root = newRoot(id);
     const chart = root.container.children.push(am5map.MapChart.new(root, {
@@ -463,7 +383,7 @@ Dash.chart = (function () {
     if (o.onClick) {
       polygons.mapPolygons.template.events.on("click", ev => {
         const row = ev.target.dataItem && ev.target.dataItem.dataContext;
-        if (row && row.value !== undefined) o.onClick(row);        // grey countries do nothing
+        if (row && row.value !== undefined) o.onClick(row);
       });
     }
     const values = rows.map(r => r.value);

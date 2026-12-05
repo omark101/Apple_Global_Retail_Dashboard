@@ -1,22 +1,3 @@
-/* ==========================================================================
-   style.css - Global retail dashboard
-
-   Follows the dashboard-design skill: quiet, wordless, honest.
-   - Colour follows the entity: money green = revenue, accent blue = units /
-     selection, amber = incomplete data or attention, red = warranty problems.
-     Everything else is ink, grey or hairline.
-   - Wordless: names and numbers on screen; every explanation is in a tooltip
-     (the "i" next to a title, or the "Simulated data" badge).
-   - KPI strip = one card divided by hairlines; each figure has a baseline.
-   Settings (gear menu) switch four palettes: light / dark x standard /
-   colour-blind safe (Okabe-Ito colours). Every colour below is a variable,
-   overridden per theme and palette; chartkit.js holds the same values for charts.
-   Deviations from the skill (noted as it asks):
-   - Filters are native <select> menus styled as pills (no custom popovers),
-     to keep the code small enough to explain in the course discussion.
-   - Typeface: Schibsted Grotesk (self-hosted, works offline) for a voice of its own.
-   ========================================================================== */
-
 @font-face { font-family: "Schibsted Grotesk"; font-weight: 400; font-display: swap;
   src: url("../fonts/schibsted-grotesk-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Schibsted Grotesk"; font-weight: 600; font-display: swap;
@@ -28,17 +9,17 @@
   color-scheme: light;
   --page:   #F7F7F5;
   --card:   #FFFFFF;
-  --soft:   #F0F0EE;            /* hover, segmented track */
+  --soft:   #F0F0EE;
   --ink:    #17171A;
   --ink-2:  #48484D;
-  --muted:  #66666D;            /* >= 4.5:1 on card, soft and page */
+  --muted:  #66666D;
   --line:   rgb(0 0 0 / .075);
   --line-strong: rgb(0 0 0 / .14);
-  --money:  #0F7F57;            /* revenue */
-  --accent: #3E63DD;            /* selection, focus, links */
-  --good:   #0F7F57;            /* good change */
-  --bad:    #D23F45;            /* bad change, warranty problems */
-  --tip:    #1F2530;            /* tooltip surface */
+  --money:  #0F7F57;
+  --accent: #3E63DD;
+  --good:   #0F7F57;
+  --bad:    #D23F45;
+  --tip:    #1F2530;
   --shadow-card: 0 1px 2px rgb(0 0 0 / .04), 0 1px 1px rgb(0 0 0 / .02);
   --shadow-pop: 0 12px 32px -8px rgb(0 0 0 / .18), 0 0 0 1px rgb(0 0 0 / .06);
 
@@ -46,7 +27,6 @@
   --gutter: clamp(16px, 2.6vw, 32px);
 }
 
-/* dark theme: same names, new values */
 :root[data-theme="dark"] {
   color-scheme: dark;
   --page:   #0E0F11;
@@ -66,7 +46,6 @@
   --shadow-pop: 0 12px 32px -8px rgb(0 0 0 / .6), 0 0 0 1px rgb(255 255 255 / .08);
 }
 
-/* colour-blind safe palette (Okabe-Ito): blue = good / revenue, vermillion = bad */
 :root[data-palette="cb"] {
   --money:  #0072B2;
   --accent: #0072B2;
@@ -94,7 +73,6 @@ body {
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 
-/* ---------- Header row ---------- */
 .topbar {
   display: flex;
   align-items: center;
@@ -118,7 +96,6 @@ body {
   cursor: help;
 }
 
-/* filter pills */
 .filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .pick select {
   appearance: none;
@@ -132,7 +109,6 @@ body {
   font: inherit;
   font-size: 13px;
   cursor: pointer;
-  /* chevron drawn with two gradients, no image file */
   background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
                     linear-gradient(135deg, currentColor 50%, transparent 50%);
   background-position: right 14px top 14px, right 10px top 14px;
@@ -141,7 +117,6 @@ body {
   box-shadow: var(--shadow-card);
 }
 .pick select:hover { background-color: var(--soft); }
-/* a filter that is set: soft accent fill with a faint ring (the skill's selection style) */
 .pick.active select {
   color: var(--ink);
   font-weight: 600;
@@ -161,7 +136,6 @@ body {
 }
 .reset:hover { text-decoration: underline; }
 
-/* ---------- Settings (gear) ---------- */
 .settings { position: relative; }
 .icon-btn {
   display: grid;
@@ -197,7 +171,6 @@ body {
 .set-row .toggle button { flex: 1; }
 .settings-panel .reset { justify-self: start; padding: 0; height: auto; }
 
-/* ---------- Tabs: segmented control ---------- */
 .tabs {
   position: sticky;
   top: 0;
@@ -224,17 +197,15 @@ body {
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;          /* shrink, never scroll sideways */
+  text-overflow: ellipsis;
 }
 .tab:hover  { color: var(--ink); }
 .tab.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--line); }
 
-/* ---------- Panels ---------- */
 main { padding: 16px var(--gutter) 32px; }
 .panel { display: none; }
 .panel.active { display: block; }
 
-/* ---------- KPI strip: one card, tiles divided by hairlines ---------- */
 .kpis {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -260,7 +231,6 @@ main { padding: 16px var(--gutter) 32px; }
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.15;
-  /* tabular figures would widen "." and "," in this typeface, so proportional figures are used */
 }
 .kpi-value.problem { color: var(--bad); }
 .kpi-base {
@@ -271,13 +241,11 @@ main { padding: 16px var(--gutter) 32px; }
   text-overflow: ellipsis;
   min-height: 17px;
 }
-/* change versus the baseline: colour by meaning, grey when neutral */
 .delta { font-weight: 600; }
 .delta.good { color: var(--good); }
 .delta.bad  { color: var(--bad); }
 .delta.flat { color: var(--muted); }
 
-/* ---------- Cards ---------- */
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -296,7 +264,6 @@ main { padding: 16px var(--gutter) 32px; }
 .card header h2 { margin: 0; font-size: 15px; font-weight: 600; }
 .card header .toggle { margin-left: auto; }
 
-/* "i" that holds the explanation (business question, caveats) */
 .info {
   display: inline-grid;
   place-items: center;
@@ -312,7 +279,6 @@ main { padding: 16px var(--gutter) 32px; }
   flex: none;
 }
 
-/* dark tooltip for anything with data-tip (CSS only) */
 [data-tip] { position: relative; }
 [data-tip]:hover::after,
 [data-tip]:focus-visible::after {
@@ -335,7 +301,6 @@ main { padding: 16px var(--gutter) 32px; }
   box-shadow: 0 12px 32px -8px rgb(0 0 0 / .28);
 }
 
-/* segmented switch inside a card (Revenue | Units, Top | Bottom) */
 .toggle { display: inline-flex; padding: 3px; background: var(--soft); border-radius: 999px; }
 .toggle button {
   padding: 4px 12px;
@@ -350,14 +315,12 @@ main { padding: 16px var(--gutter) 32px; }
 }
 .toggle button.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--line); }
 
-/* chart areas */
 .chart-wrap { position: relative; }
 .chart { width: 100%; height: 330px; }
 .chart.tall { height: 460px; }
 .chart.short { height: 280px; }
 .chart.map { height: 460px; }
 
-/* loading / empty / error over a chart */
 .chart-status {
   position: absolute;
   inset: 0;
@@ -381,12 +344,10 @@ main { padding: 16px var(--gutter) 32px; }
   font-weight: 600;
 }
 
-/* ---------- Wide screens: more room, never a narrow floating column ---------- */
 @media (min-width: 112.5rem) {
   main, .topbar { padding-left: 48px; padding-right: 48px; }
 }
 
-/* ---------- Tablet and phone ---------- */
 @media (max-width: 900px) {
   .grid { grid-template-columns: 1fr; }
 }

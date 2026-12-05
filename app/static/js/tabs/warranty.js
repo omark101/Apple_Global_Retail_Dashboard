@@ -1,20 +1,13 @@
-/* ==========================================================================
-   tabs/warranty.js - Warranty tab: how many claims, where they stand, the
-   trend during 2024, and which products and categories fail most often.
-   Claim rate = valid claims per 100 sales (claims dated before their sale excluded).
-   Colour: red only where a rate is above the overall rate; open claims in amber.
-   ========================================================================== */
 Dash.tabs.warranty = {
   MONTHS: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-  OPEN: ["Pending", "In Progress"],          // claims still waiting for the customer
+  OPEN: ["Pending", "In Progress"],
   kpiRequest: 0,
 
   render() {
     const C = Dash.chart.COLORS;
-    const summary = Dash.api.get("warranty/summary");          // shared by the KPIs and the charts below
+    const summary = Dash.api.get("warranty/summary");
     this.kpis(summary);
 
-    // Status: open claims (pending, in progress) in amber, closed ones grey
     Dash.chart.load("chart-wa-status",
       () => Dash.api.get("warranty/status"),
       rows => Dash.chart.barH("chart-wa-status", rows, {
@@ -23,7 +16,6 @@ Dash.tabs.warranty = {
         tooltip: "{categoryY}\n[bold]{valueX.formatNumber('#,###')}[/] claims, {share}%"
       }));
 
-    // Claims per month; the month whose data stops early is drawn dashed
     Dash.chart.load("chart-wa-monthly",
       async () => {
         const [rows, s] = await Promise.all([Dash.api.get("warranty/monthly"), summary]);
@@ -39,7 +31,6 @@ Dash.tabs.warranty = {
         tooltip: "{categoryX} 2024\n[bold]{valueY.formatNumber('#,###')}[/] claims"
       }));
 
-    // Claim rate by product (top 10) and by category: red = above the overall rate
     const rateChart = (id, by, limit) => Dash.chart.load(id,
       async () => {
         const [rows, s] = await Promise.all([Dash.api.get("warranty/rates", { by, limit }), summary]);
@@ -49,7 +40,7 @@ Dash.tabs.warranty = {
       rows => Dash.chart.barH(id, rows, {
         category: "label", value: "rate_per_100", format: "#.##", color: C.grey,
         emphasizeIf: row => row.rate_per_100 > rows.overall, emphasizeColor: C.problem,
-        flagEmphasized: true,                           // also a ⚠ sign, so it does not rely on colour alone
+        flagEmphasized: true,
         tooltip: "{categoryY}\n[bold]{rate_per_100}[/] per 100 sales\n{claims.formatNumber('#,###')} claims in {transactions.formatNumber('#,###')} sales"
       }));
     rateChart("chart-wa-products", "product", 10);

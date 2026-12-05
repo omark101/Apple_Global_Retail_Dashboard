@@ -9,10 +9,8 @@
 </head>
 <body>
 
-<!-- ============ Header: brand left, filters right ============ -->
 <header class="topbar">
   <div class="brand">
-    <!-- Original mark: a globe whose meridian ends in a shop front -->
     <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
       <circle cx="18" cy="18" r="13" fill="none" stroke="currentColor" stroke-width="2.4"/>
       <ellipse cx="18" cy="18" rx="5.5" ry="13" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -20,7 +18,7 @@
       <rect class="mark-shop" x="24" y="24" width="13" height="12" rx="2"/>
       <path class="mark-handle" d="M27.5 27.5v-1.5a3 3 0 0 1 6 0v1.5" fill="none" stroke-width="1.8"/>
     </svg>
-    <h1>Global retail</h1>
+    <h1>Apple Global retail</h1>
     <span class="badge" tabindex="0"
           data-tip="Apple Global Retail Analytics dataset: simulated educational data, not affiliated with Apple. Jan 2020 to 12 Nov 2024. Revenue = units × list price (USD).">Simulated data</span>
   </div>
@@ -36,7 +34,6 @@
       <select id="f-category"><option value="">All categories</option></select></label>
     <button id="f-reset" type="button" class="reset" hidden>Reset</button>
 
-    <!-- Settings (gear): theme, colour palette, number format -->
     <div class="settings">
       <button id="settings-btn" type="button" class="icon-btn" aria-haspopup="true" aria-expanded="false"
               aria-controls="settings-panel" title="Settings">
@@ -70,7 +67,6 @@
   <p id="f-summary" class="sr-only" aria-live="polite">Showing all data</p>
 </header>
 
-<!-- ============ Tabs ============ -->
 <nav class="tabs" role="tablist">
   <button class="tab active" data-tab="overview" role="tab">Overview</button>
   <button class="tab" data-tab="sales" role="tab">Sales</button>
@@ -80,7 +76,6 @@
 </nav>
 
 <main>
-  <!-- ---------- Overview ---------- -->
   <section class="panel active" id="panel-overview">
     <div class="kpis">
       <div class="kpi"><span class="kpi-label">Revenue</span><span class="kpi-value" id="kpi-revenue">&ndash;</span><span class="kpi-base" id="base-revenue"></span></div>
@@ -109,7 +104,6 @@
     </div>
   </section>
 
-  <!-- ---------- Sales ---------- -->
   <section class="panel" id="panel-sales">
     <div class="grid">
       <article class="card wide">
@@ -135,7 +129,6 @@
     </div>
   </section>
 
-  <!-- ---------- Products ---------- -->
   <section class="panel" id="panel-products">
     <div class="grid">
       <article class="card wide">
@@ -160,7 +153,6 @@
     </div>
   </section>
 
-  <!-- ---------- Stores ---------- -->
   <section class="panel" id="panel-stores">
     <div class="kpis">
       <div class="kpi"><span class="kpi-label">Stores</span><span class="kpi-value" id="kpi-st-count">&ndash;</span><span class="kpi-base">in view</span></div>
@@ -186,7 +178,6 @@
     </div>
   </section>
 
-  <!-- ---------- Warranty ---------- -->
   <section class="panel" id="panel-warranty">
     <div class="kpis">
       <div class="kpi"><span class="kpi-label">Claims</span><span class="kpi-value" id="kpi-wa-claims">&ndash;</span><span class="kpi-base">filed in 2024</span></div>
@@ -223,7 +214,6 @@
   </section>
 </main>
 
-<!-- ============ amCharts 5 (pinned version) ============ -->
 {% set am = amcharts_base %}
 <script src="{{ am }}/index.js"></script>
 <script src="{{ am }}/xy.js"></script>
@@ -233,7 +223,6 @@
 <script src="{{ am }}/themes/Animated.js"></script>
 <script src="{{ am }}/themes/ResponsiveMax.js"></script>
 
-<!-- ============ Dashboard code (order matters) ============ -->
 <script src="{{ url_for('static', filename='js/state.js') }}"></script>
 <script src="{{ url_for('static', filename='js/api.js') }}"></script>
 <script src="{{ url_for('static', filename='js/chartkit.js') }}"></script>

@@ -1,12 +1,7 @@
-/* ==========================================================================
-   tabs/products.js - Products tab: which products and categories drive
-   revenue, and whether price affects how many units sell.
-   ========================================================================== */
 Dash.tabs.products = {
-  metric: "revenue",            // current choice of the Revenue | Units switch
+  metric: "revenue",
 
   init() {
-    // Revenue | Units switch: redraws only the top-10 chart
     document.querySelectorAll("#toggle-pr-metric button").forEach(button => {
       button.addEventListener("click", () => {
         this.metric = button.dataset.value;
@@ -20,7 +15,6 @@ Dash.tabs.products = {
   render() {
     this.topProducts();
 
-    // Category share of revenue vs share of units (same % scale, so they compare fairly)
     Dash.chart.load("chart-pr-categories",
       () => Dash.api.get("products/categories"),
       rows => {
@@ -35,24 +29,21 @@ Dash.tabs.products = {
         });
       });
 
-    // Price vs units: does a higher price mean fewer sales?
     Dash.chart.load("chart-pr-scatter",
       () => Dash.api.get("products/price-units"),
       rows => Dash.chart.scatter("chart-pr-scatter", rows, {
         x: "price", y: "units", color: Dash.chart.COLORS.units,
-        xFormat: "$#,###", yFormat: "#.#a", yMin: 0,            // y starts at 0: no exaggeration
+        xFormat: "$#,###", yFormat: "#.#a", yMin: 0,
         tooltip: "{product}\n[bold]{units.formatNumber('#,###')}[/] units at ${price}\n{category}"
       }));
   },
 
-  /** Top 10 products by the selected metric. */
   topProducts() {
     const metric = this.metric;
     const C = Dash.chart.COLORS;
     Dash.chart.load("chart-pr-top",
       () => Dash.api.get("products/top", { metric, limit: 10 }),
       rows => {
-        // Two products share the name "HomePod mini": add the ID so every bar label is unique
         const counts = {};
         rows.forEach(r => (counts[r.product] = (counts[r.product] || 0) + 1));
         rows.forEach(r => (r.label = counts[r.product] > 1 ? `${r.product} (${r.product_id})` : r.product));

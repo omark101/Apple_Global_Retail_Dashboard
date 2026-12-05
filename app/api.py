@@ -1,9 +1,3 @@
-"""
-api.py - the JSON API. Every chart in the dashboard gets its data from here.
-
-All endpoints accept the shared filters ?year=&country=&store=&category=
-Invalid input returns HTTP 400 with {"error": "..."}.
-"""
 from flask import Blueprint, jsonify, request
 
 from . import queries as q
@@ -23,7 +17,6 @@ def server_error(err):
     return jsonify(error=str(err)), 500
 
 
-# --- General -----------------------------------------------------------------
 @api.get("/health")
 def health():
     rows = query_one("SELECT COUNT(*) AS n FROM sales")["n"]
@@ -40,7 +33,6 @@ def kpis():
     return jsonify(q.kpis(parse_filters(request.args)))
 
 
-# --- Sales -------------------------------------------------------------------
 @api.get("/sales/monthly")
 def sales_monthly():
     return jsonify(q.sales_monthly(parse_filters(request.args)))
@@ -58,7 +50,6 @@ def sales_countries():
     return jsonify(q.sales_countries(f, limit))
 
 
-# --- Products ----------------------------------------------------------------
 @api.get("/products/top")
 def products_top():
     f = parse_filters(request.args)
@@ -77,7 +68,6 @@ def products_price_units():
     return jsonify(q.products_price_units(parse_filters(request.args)))
 
 
-# --- Stores ------------------------------------------------------------------
 @api.get("/stores/ranking")
 def stores_ranking():
     f = parse_filters(request.args)
@@ -86,7 +76,6 @@ def stores_ranking():
     return jsonify(q.stores_ranking(f, order, limit))
 
 
-# --- Warranty ----------------------------------------------------------------
 @api.get("/warranty/summary")
 def warranty_summary():
     return jsonify(q.warranty_summary(parse_filters(request.args)))
