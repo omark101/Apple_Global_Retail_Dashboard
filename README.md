@@ -4,7 +4,7 @@
 > at **Zewail City of Science, Technology and Innovation**, Fall 2026.
 > Made for educational purposes only. Not affiliated with, endorsed by or connected to Apple Inc.
 
-**Team:** Omar Ayman Mohamed Kamal · _Second member_
+**Team:** Omar Ayman Mohamed Kamal 
 
 **Repository:** https://github.com/omark101/Apple_Global_Retail_Dashboard
 

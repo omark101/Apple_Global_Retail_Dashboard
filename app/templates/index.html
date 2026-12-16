@@ -67,13 +67,26 @@
   <p id="f-summary" class="sr-only" aria-live="polite">Showing all data</p>
 </header>
 
-<nav class="tabs" role="tablist">
-  <button class="tab active" data-tab="overview" role="tab">Overview</button>
-  <button class="tab" data-tab="sales" role="tab">Sales</button>
-  <button class="tab" data-tab="products" role="tab">Products</button>
-  <button class="tab" data-tab="stores" role="tab">Stores</button>
-  <button class="tab" data-tab="warranty" role="tab">Warranty</button>
+<nav class="sidebar" aria-label="Sections">
+  <div class="tabs" role="tablist" aria-orientation="vertical">
+    <button class="tab active" data-tab="overview" role="tab" title="Overview">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Overview</span>
+    </button>
+    <button class="tab" data-tab="sales" role="tab" title="Sales">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Sales</span>
+    </button>
+    <button class="tab" data-tab="products" role="tab" title="Products">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Products</span>
+    </button>
+    <button class="tab" data-tab="stores" role="tab" title="Stores">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v9h14v-9"/><path d="M10 21v-5h4v5"/></svg><span>Stores</span>
+    </button>
+    <button class="tab" data-tab="warranty" role="tab" title="Warranty">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span>Warranty</span>
+    </button>
+  </div>
 </nav>
+<div class="scrim" aria-hidden="true"></div>
 
 <main>
   <section class="panel active" id="panel-overview">
